@@ -2,6 +2,9 @@ import "./style.css";
 import type { Produit } from "./types.ts";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
+import { ajouterAuPanier, retirerDuPanier, nombreArticles,totalPanier} from "./panier.ts";
+
+import type { LignePanier } from "./types.ts";
 function trouver<T extends HTMLElement>(selecteur: string): T {
  const element = document.querySelector<T>(selecteur);
  if (!element) {
@@ -60,3 +63,4 @@ function afficherCatalogue(): void {
 }
 
 afficherCatalogue();
+
