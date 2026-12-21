@@ -23,13 +23,6 @@ const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
-console.log("La boutique démarre");
-console.log(zoneCatalogue)
-console.log(listePanier)
-console.log(zoneTotal)
-console.log(compteur)
-console.log(champRecherche)
-console.log(filtreCategorie)
 
 function creerCarte(produit: Produit): HTMLElement {
 
