@@ -46,6 +46,12 @@ function creerCarte(produit: Produit): HTMLElement {
     const bouton = document.createElement("button");
     bouton.type = "button";
 
+    bouton.addEventListener("click", () => {
+
+    panier = ajouterAuPanier(panier, produit);
+
+    afficherPanier();});
+
     if (produit.stock === 0) {
         bouton.textContent = "Épuisé";
         bouton.disabled = true;
@@ -64,3 +70,46 @@ function afficherCatalogue(): void {
 
 afficherCatalogue();
 
+let panier: LignePanier[] = [];
+
+function creerLignePanier(ligne: LignePanier): HTMLLIElement {
+
+    const li = document.createElement("li");
+
+    const texte = document.createElement("span");
+
+    texte.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)}`;
+
+    const bouton = document.createElement("button");
+
+    bouton.textContent = "Retirer";
+
+    bouton.type = "button";
+
+    bouton.addEventListener("click", () => {
+
+        panier = retirerDuPanier(panier, ligne.produit.id);
+
+        afficherPanier();
+
+    });
+
+    li.append(texte, bouton);
+
+    return li;
+}
+
+function afficherPanier(): void {
+
+    listePanier.replaceChildren(
+        ...panier.map(creerLignePanier)
+    );
+
+    zoneTotal.textContent = formatPrix(totalPanier(panier));
+
+    compteur.textContent = String(nombreArticles(panier));
+
+}
+
+afficherCatalogue();
+afficherPanier();
