@@ -24,6 +24,10 @@ const champRecherche = trouver<HTMLInputElement>("#recherche");
 
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 
+const messagePanierVide = trouver<HTMLParagraphElement>("#panier-vide");
+
+const boutonVider = trouver<HTMLButtonElement>("#vider-panier");
+
 function creerCarte(produit: Produit): HTMLElement {
 
     const carte = document.createElement("article");
@@ -77,7 +81,6 @@ function afficherCatalogue(): void {
 
 }
 
-afficherCatalogue();
 
 let panier: LignePanier[] = [];
 
@@ -118,6 +121,12 @@ function afficherPanier(): void {
 
     compteur.textContent = String(nombreArticles(panier));
 
+    const panierEstVide = panier.length === 0;
+
+    messagePanierVide.hidden = !panierEstVide;
+
+    boutonVider.disabled = panierEstVide;
+
 }
 
 function produitsAffiches(): Produit[] {
@@ -137,6 +146,17 @@ function produitsAffiches(): Produit[] {
         return correspondCategorie && correspondRecherche;
     });
 }
+
+boutonVider.addEventListener("click", () => {
+
+    const confirmation = confirm("Voulez-vous vraiment vider votre panier ?");
+
+    if (confirmation) {
+        panier = [];
+        afficherPanier();
+    }
+
+});
 
 
 afficherCatalogue();
