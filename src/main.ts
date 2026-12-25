@@ -2,7 +2,7 @@ import "./style.css";
 import type { Produit } from "./types.ts";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
-import { ajouterAuPanier, retirerDuPanier, nombreArticles,totalPanier, quantiteDans} from "./panier.ts";
+import { ajouterAuPanier, retirerDuPanier, nombreArticles,totalPanier, quantiteDans,  changerQuantite} from "./panier.ts";
 
 import type { LignePanier } from "./types.ts";
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -121,26 +121,71 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 
     const li = document.createElement("li");
 
+    const boutonMoins = document.createElement("button");
+    boutonMoins.textContent = "-";
+    boutonMoins.type = "button";
+
+    const quantite = document.createElement("span");
+    quantite.textContent = String(ligne.quantite);
+
+    const boutonPlus = document.createElement("button");
+    boutonPlus.textContent = "+";
+    boutonPlus.type = "button";
+
+    boutonPlus.disabled = ligne.quantite >= ligne.produit.stock;
+
     const texte = document.createElement("span");
 
-    texte.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)}`;
+    texte.textContent =
+        `${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)}`;
 
-    const bouton = document.createElement("button");
+    boutonMoins.addEventListener("click", () => {
 
-    bouton.textContent = "Retirer";
+        panier = changerQuantite(
+            panier,
+            ligne.produit.id,
+            -1
+        );
 
-    bouton.type = "button";
+        afficherPanier();
+        afficherCatalogue();
 
-    bouton.addEventListener("click", () => {
+    });
+
+    boutonPlus.addEventListener("click", () => {
+
+        panier = changerQuantite(
+            panier,
+            ligne.produit.id,
+            1
+        );
+
+        afficherPanier();
+        afficherCatalogue();
+
+    });
+
+    const boutonRetirer = document.createElement("button");
+
+    boutonRetirer.textContent = "Retirer";
+    boutonRetirer.type = "button";
+
+    boutonRetirer.addEventListener("click", () => {
 
         panier = retirerDuPanier(panier, ligne.produit.id);
 
         afficherPanier();
-
         afficherCatalogue();
 
     });
-    li.append(texte, bouton);
+
+    li.append(
+        boutonMoins,
+        quantite,
+        boutonPlus,
+        texte,
+        boutonRetirer
+    );
 
     return li;
 }

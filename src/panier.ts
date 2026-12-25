@@ -65,3 +65,30 @@ export function quantiteDans(
 
     return ligne ? ligne.quantite : 0;
 }
+
+export function changerQuantite(
+    panier: LignePanier[],
+    idProduit: number,
+    ecart: number
+): LignePanier[] {
+
+    return panier
+        .map((ligne) => {
+
+            if (ligne.produit.id === idProduit) {
+
+                const nouvelleQuantite = Math.min(
+                    ligne.quantite + ecart,
+                    ligne.produit.stock
+                );
+
+                return {
+                    ...ligne,
+                    quantite: nouvelleQuantite
+                };
+            }
+
+            return ligne;
+        })
+        .filter((ligne) => ligne.quantite > 0);
+}
