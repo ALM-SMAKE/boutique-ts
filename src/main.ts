@@ -1,7 +1,7 @@
 import "./style.css";
-import type { Produit } from "./types.ts";
+import type { Produit, Tri } from "./types.ts";
 import { catalogue } from "./catalogue.ts";
-import { formatPrix } from "./outils.ts";
+import { formatPrix,  trierProduits, estTri } from "./outils.ts";
 import { ajouterAuPanier, retirerDuPanier, nombreArticles,totalPanier, quantiteDans,  changerQuantite} from "./panier.ts";
 
 import type { LignePanier } from "./types.ts";
@@ -23,6 +23,9 @@ const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
+
+const choixTri = trouver<HTMLSelectElement>("#tri");
+
 
 const messagePanierVide = trouver<HTMLParagraphElement>("#panier-vide");
 
@@ -116,6 +119,8 @@ function afficherCatalogue(): void {
 
 
 let panier: LignePanier[] = [];
+
+let tri: Tri = "aucun";
 
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 
@@ -214,7 +219,7 @@ function produitsAffiches(): Produit[] {
 
     const categorie = filtreCategorie.value;
 
-    return catalogue.filter((produit) => {
+    const produitsFiltres = catalogue.filter((produit) => {
 
         const correspondCategorie =
             categorie === "toutes" || produit.categorie === categorie;
@@ -224,17 +229,18 @@ function produitsAffiches(): Produit[] {
 
         return correspondCategorie && correspondRecherche;
     });
+
+    return trierProduits(produitsFiltres, tri);
 }
 
 boutonVider.addEventListener("click", () => {
-
     const confirmation = confirm("Voulez-vous vraiment vider votre panier ?");
 
     if (confirmation) {
         panier = [];
         afficherPanier();
+        afficherCatalogue();
     }
-
 });
 
 
@@ -247,4 +253,15 @@ champRecherche.addEventListener("input", () => {
 
 filtreCategorie.addEventListener("change", () => {
     afficherCatalogue();
+});
+
+choixTri.addEventListener("change", () => {
+
+    const valeur = choixTri.value;
+
+    if (estTri(valeur)) {
+        tri = valeur;
+        afficherCatalogue();
+    }
+
 });
