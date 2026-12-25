@@ -5,19 +5,27 @@ export function ajouterAuPanier(
     produit: Produit
 ): LignePanier[] {
 
-    const existe = panier.some(
-        ligne => ligne.produit.id === produit.id
-    );
+    const quantite = quantiteDans(panier, produit.id);
 
-    if (!existe) {
-        return [...panier, { produit, quantite: 1 }];
+    if (quantite >= produit.stock) {
+        return panier;
     }
 
-    return panier.map(ligne =>
-        ligne.produit.id === produit.id
-            ? { ...ligne, quantite: ligne.quantite + 1 }
-            : ligne
+    const existe = panier.some(
+        (ligne) => ligne.produit.id === produit.id
     );
+
+    if (existe) {
+
+        return panier.map((ligne) =>
+            ligne.produit.id === produit.id
+                ? { ...ligne, quantite: ligne.quantite + 1 }
+                : ligne
+        );
+
+    }
+
+    return [...panier, { produit, quantite: 1 }];
 }
 
 export function retirerDuPanier(
@@ -44,4 +52,16 @@ export function totalPanier(panier: LignePanier[]): number {
         (total, ligne) => total + ligne.produit.prix * ligne.quantite,
         0
     );
+}
+
+export function quantiteDans(
+    panier: LignePanier[],
+    idProduit: number
+): number {
+
+    const ligne = panier.find(
+        (ligne) => ligne.produit.id === idProduit
+    );
+
+    return ligne ? ligne.quantite : 0;
 }

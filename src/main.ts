@@ -2,7 +2,7 @@ import "./style.css";
 import type { Produit } from "./types.ts";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
-import { ajouterAuPanier, retirerDuPanier, nombreArticles,totalPanier} from "./panier.ts";
+import { ajouterAuPanier, retirerDuPanier, nombreArticles,totalPanier, quantiteDans} from "./panier.ts";
 
 import type { LignePanier } from "./types.ts";
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -40,23 +40,56 @@ function creerCarte(produit: Produit): HTMLElement {
     prix.className = "prix";
     prix.textContent = formatPrix(produit.prix);
 
+    // Calcul du stock restant
+    const quantite = quantiteDans(panier, produit.id);
+
+    const reste = produit.stock - quantite;
+
+    // Affichage du stock
+    const stock = document.createElement("p");
+
     const bouton = document.createElement("button");
     bouton.type = "button";
 
-    bouton.addEventListener("click", () => {
-
-    panier = ajouterAuPanier(panier, produit);
-
-    afficherPanier();});
-
     if (produit.stock === 0) {
+
+        stock.textContent = "Rupture de stock";
+
         bouton.textContent = "Épuisé";
         bouton.disabled = true;
-    } else {
+
+    } else if (reste === 0) {
+
+        stock.textContent = "Tout le stock est dans votre panier";
+
+        bouton.textContent = "Stock atteint";
+        bouton.disabled = true;
+
+    } else if (reste <= 3) {
+
+        stock.textContent = `Plus que ${reste} disponible(s)`;
+
         bouton.textContent = "Ajouter au panier";
+
+    } else {
+
+        stock.textContent = `En stock : ${reste}`;
+
+        bouton.textContent = "Ajouter au panier";
+
     }
 
-    carte.append(titre, prix, bouton);
+    bouton.addEventListener("click", () => {
+
+        panier = ajouterAuPanier(panier, produit);
+
+        afficherPanier();
+
+        afficherCatalogue();
+
+    });
+
+    carte.append(titre, prix, stock, bouton);
 
     return carte;
 }
@@ -104,8 +137,9 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 
         afficherPanier();
 
-    });
+        afficherCatalogue();
 
+    });
     li.append(texte, bouton);
 
     return li;
