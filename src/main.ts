@@ -2,7 +2,7 @@ import "./style.css";
 import type { Produit, Tri } from "./types.ts";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix,  trierProduits, estTri } from "./outils.ts";
-import { ajouterAuPanier, retirerDuPanier, nombreArticles,totalPanier, quantiteDans,  changerQuantite} from "./panier.ts";
+import { ajouterAuPanier, retirerDuPanier, nombreArticles,resumeCommande, codeValide, CODE_PROMO, quantiteDans,  changerQuantite} from "./panier.ts";
 
 import type { LignePanier } from "./types.ts";
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -26,10 +26,21 @@ const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 
 const choixTri = trouver<HTMLSelectElement>("#tri");
 
-
 const messagePanierVide = trouver<HTMLParagraphElement>("#panier-vide");
 
 const boutonVider = trouver<HTMLButtonElement>("#vider-panier");
+
+const formulairePromo = trouver<HTMLFormElement>("#formulaire-promo");
+
+const champCode = trouver<HTMLInputElement>("#code-promo");
+
+const messagePromo = trouver<HTMLParagraphElement>("#message-promo");
+
+const zoneSousTotal = trouver<HTMLSpanElement>("#sous-total");
+
+const zoneRemise = trouver<HTMLSpanElement>("#remise");
+
+const zoneLivraison = trouver<HTMLSpanElement>("#livraison");
 
 function creerCarte(produit: Produit): HTMLElement {
 
@@ -122,6 +133,8 @@ let panier: LignePanier[] = [];
 
 let tri: Tri = "aucun";
 
+let codePromo = "";
+
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 
     const li = document.createElement("li");
@@ -201,7 +214,11 @@ function afficherPanier(): void {
         ...panier.map(creerLignePanier)
     );
 
-    zoneTotal.textContent = formatPrix(totalPanier(panier));
+    const resume = resumeCommande(panier, codePromo);
+    zoneSousTotal.textContent = formatPrix(resume.sousTotal);
+    zoneRemise.textContent = formatPrix(resume.remise);
+    zoneLivraison.textContent = resume.livraison === 0 ? "Offerte" : formatPrix(resume.livraison);
+    zoneTotal.textContent = formatPrix(resume.total);
 
     compteur.textContent = String(nombreArticles(panier));
 
@@ -264,4 +281,13 @@ choixTri.addEventListener("change", () => {
         afficherCatalogue();
     }
 
+});
+
+formulairePromo.addEventListener("submit", (event) => {
+    event.preventDefault();
+    codePromo = champCode.value;
+    messagePromo.textContent = codeValide(codePromo)
+        ? `Code ${CODE_PROMO} appliqué : 10 % de remise.`
+        : "Code inconnu.";
+    afficherPanier();
 });
