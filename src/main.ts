@@ -1,7 +1,7 @@
 import "./style.css";
 import type { Produit, Tri } from "./types.ts";
 import { catalogue } from "./catalogue.ts";
-import { formatPrix,  trierProduits, estTri } from "./outils.ts";
+import { formatPrix,  trierProduits, estTri, panierVersTexte, texteVersPanier} from "./outils.ts";
 import { ajouterAuPanier, retirerDuPanier, nombreArticles,resumeCommande, codeValide, CODE_PROMO, quantiteDans,  changerQuantite} from "./panier.ts";
 
 import type { LignePanier } from "./types.ts";
@@ -129,7 +129,12 @@ function afficherCatalogue(): void {
 }
 
 
-let panier: LignePanier[] = [];
+const CLE_PANIER = "boutique-panier";
+
+let panier: LignePanier[] = texteVersPanier(
+    localStorage.getItem(CLE_PANIER),
+    catalogue
+);
 
 let tri: Tri = "aucun";
 
@@ -227,6 +232,8 @@ function afficherPanier(): void {
     messagePanierVide.hidden = !panierEstVide;
 
     boutonVider.disabled = panierEstVide;
+
+    localStorage.setItem(CLE_PANIER, panierVersTexte(panier));
 
 }
 
